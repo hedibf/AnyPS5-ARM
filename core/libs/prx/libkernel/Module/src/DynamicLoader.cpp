@@ -535,6 +535,9 @@ void* APS5_VABI dlopen_nid_postfix(const char* path, int flags) {
 #endif
 #ifdef __APPLE__
         FindImage(*module, path == nullptr);
+        if (noDelete && module->owned && !::dlopen(resolved.c_str(), RTLD_NOW | RTLD_GLOBAL | RTLD_NOLOAD)) {
+            Error(::dlerror()); return nullptr;
+        }
 #endif
 #endif
         std::lock_guard lock(modulesMutex);
