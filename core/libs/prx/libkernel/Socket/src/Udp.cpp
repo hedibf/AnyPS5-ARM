@@ -3575,6 +3575,9 @@ static int PollDescriptors(GuestPollDescriptor* descriptors, std::uint32_t count
         request.fd = static_cast<decltype(request.fd)>(value);
         for (const auto& flag : RequestFlags)
             if (entry.events & flag.guest) request.events = static_cast<short>(request.events | flag.native);
+#ifdef __APPLE__
+        request.events = static_cast<short>(request.events | POLLHUP);
+#endif
         native.push_back(request);
         owners.push_back(i);
         held.push_back(std::move(owner));
@@ -3586,6 +3589,9 @@ static int PollDescriptors(GuestPollDescriptor* descriptors, std::uint32_t count
         request.fd = descriptors[index].descriptor;
         for (const auto& flag : RequestFlags)
             if (descriptors[index].events & flag.guest) request.events = static_cast<short>(request.events | flag.native);
+#ifdef __APPLE__
+        request.events = static_cast<short>(request.events | POLLHUP);
+#endif
         native.push_back(request);
         owners.push_back(index);
     }
