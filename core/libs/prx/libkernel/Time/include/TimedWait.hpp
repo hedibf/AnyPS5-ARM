@@ -2,6 +2,7 @@
 #define CORE_LIBS_PRX_LIBKERNEL_TIME_INCLUDE_TIMEDWAIT_HPP
 
 #include <atomic>
+#include <cerrno>
 #include <chrono>
 #include <condition_variable>
 #include <cstddef>
@@ -93,6 +94,7 @@ public:
 
     template <class TLock>
     void Wait(TLock& lock) {
+        const RestoreErrno restore;
 #ifdef _WIN32
         if (!Coarse()) {
             Waiter* waiter = enqueue();
@@ -108,6 +110,7 @@ public:
 
     template <class TLock>
     bool WaitUntil(TLock& lock, std::uint64_t deadlineNanos) {
+        const RestoreErrno restore;
 #ifdef _WIN32
         if (!Coarse()) {
             Waiter* waiter = enqueue();
@@ -135,6 +138,11 @@ public:
     }
 
 private:
+    struct RestoreErrno {
+        int saved = errno;
+        ~RestoreErrno() { errno = saved; }
+    };
+
     struct CoarseWaiter {
         std::atomic<std::uint32_t>& count;
         explicit CoarseWaiter(std::atomic<std::uint32_t>& counter) : count(counter) { count.fetch_add(1, std::memory_order_seq_cst); }
