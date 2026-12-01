@@ -236,8 +236,9 @@ public:
     };
 
     void assign(std::size_t size, bool flag) {
-        words.assign((size + WordBits - 1u) / WordBits, flag ? ~std::uint64_t{0} : 0u);
-        if (flag && size % WordBits != 0u) words.back() &= (std::uint64_t{1} << (size % WordBits)) - 1u;
+        std::vector<std::uint64_t> filled((size + WordBits - 1u) / WordBits, flag ? ~std::uint64_t{0} : 0u);
+        if (flag && size % WordBits != 0u) filled.back() &= (std::uint64_t{1} << (size % WordBits)) - 1u;
+        words.swap(filled);
         count = size;
     }
     void clear() {
